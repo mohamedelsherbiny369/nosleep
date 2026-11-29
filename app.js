@@ -7,8 +7,6 @@ const els = {
   pillText: $('pillText'),
   countdown: $('countdown'),
   progressFill: $('progressFill'),
-  elapsedRow: $('elapsedRow'),
-  elapsedTime: $('elapsedTime'),
   btnStart: $('btnStart'),
   btnPause: $('btnPause'),
   btnStop: $('btnStop'),
@@ -269,17 +267,17 @@ function render() {
   else pill = 'NO SLEEP — ' + fmt(S.remainingMs / 1000) + ' LEFT';
   els.pillText.textContent = pill;
 
-  /* countdown */
+  /* the ONE big counter (v2.9.8 — the small AWAKE row is gone):
+     a timed session counts DOWN its remaining time; while simply ON
+     it counts UP how long the screen has been awake; idle with a
+     pick armed it previews that pick */
   let cd;
   if (S.done) cd = '00:00:00';
   else if (S.mode === 'timer') cd = fmt(S.remainingMs / 1000);
+  else if (S.mode === 'indef') cd = fmt(elapsedMs(now) / 1000);
   else if (!on && S.armedSec) cd = fmt(S.armedSec);
   else cd = '00:00:00';
   els.countdown.textContent = cd;
-
-  /* elapsed */
-  els.elapsedRow.classList.toggle('show', on);
-  els.elapsedTime.textContent = fmt(elapsedMs(now) / 1000);
 
   /* progress */
   const ratio = (S.mode === 'timer' && S.totalSec)
@@ -287,8 +285,10 @@ function render() {
     : 0;
   els.progressFill.style.transform = 'scaleX(' + ratio + ')';
 
-  /* buttons */
-  els.btnStart.disabled = !((!on && S.armedSec > 0) || S.paused);
+  /* buttons — v2.9.8: Start is a first-class ON switch, enabled
+     whenever the tool is off (armed or not), and doubles as Resume
+     while paused; it is never a greyed-out dead end for new users */
+  els.btnStart.disabled = !(!on || S.paused);
   els.btnStart.textContent = S.paused ? 'Resume' : 'Start';
   els.btnStart.classList.toggle('attention', !on && S.armedSec > 0);
   els.btnPause.disabled = !(on && !S.paused);
@@ -332,7 +332,8 @@ els.logoBtn.addEventListener('click', () => {
 
 els.btnStart.addEventListener('click', () => {
   if (S.paused) resumeSession();
-  else if (S.mode === 'off') startTimer();
+  else if (S.mode === 'off' && S.armedSec > 0) startTimer();
+  else if (S.mode === 'off') startIndef();   // no pick armed: Start = logo click
 });
 els.btnPause.addEventListener('click', pauseSession);
 els.btnStop.addEventListener('click', stopSession);
@@ -455,11 +456,9 @@ function renderPip() {
   doc.body.className = document.body.className + (Date.now() < pipDoneUntil ? ' pip-done' : '');
   const c = doc.getElementById('pipCount');
   if (c) {
-    /* the bar shows ONE number: the countdown when a timer runs,
-       otherwise the count-up of how long the screen has been awake */
-    c.textContent = S.mode === 'timer'
-      ? els.countdown.textContent
-      : (S.mode !== 'off' ? els.elapsedTime.textContent : '00:00:00');
+    /* the bar mirrors the page's ONE big counter: remaining time
+       during a timed session, awake count-up while simply ON */
+    c.textContent = els.countdown.textContent;
   }
 }
 
