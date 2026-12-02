@@ -8,6 +8,10 @@
    lines disappeared behind the artwork). Desktop rules untouched.
    v2.9.8: the small AWAKE elapsed row is removed (see the note in the
    control-card section) — the big counter counts up while ON.
+   v2.9.9: the guide & FAQ link joins the stage flow on phones and
+   tablets (it floated over the card/footer when fixed), and the
+   crown peak is aligned above the logo on tablets and short-wide
+   screens too, not just phones.
    One theme switch (body.theme-off / body.theme-on) recolours EVERY element
    with a 700ms crossfade. Zero purple exists anywhere in the OFF rules. */
 
@@ -329,6 +333,16 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
 .footer { margin-top: 1.4vh; text-align: center; }
 .footer p { font-size: 11.5px; font-weight: 300; color: rgba(200,200,208,.5); }
 
+/* guide & FAQ link: fixed in the corner on desktop (the v2.9 values,
+   formerly an inline style); the block at the end of this file moves
+   it into the flow on phones and tablets (v2.9.9) */
+.guide-link {
+  position: fixed; right: 14px; bottom: 10px; z-index: 5;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px; font-weight: 300; color: rgba(200,200,208,.55);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
 /* ─── TIME'S-UP FLASH ───────────────────────────────────── */
 /* time's-up flash: a soft disc that bursts OUT of the logo (app.js sets
    left/top to the logo centre and --fs to the scale that fills the screen),
@@ -404,6 +418,37 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
   .input-slot { height: 48px; }
   .footer p { font-size: 10.5px; }
 }
+/* ─── TABLETS, PORTRAIT (v2.9.9) ────────────────────────── */
+/* tall portrait tablets keep the desktop 17vh logo margin, but at
+   these heights the peak (bottom = 25% of height) still grazes the
+   logo — a small constant restores the gap */
+@media (min-width: 561px) and (max-width: 900px) and (min-height: 900px) {
+  .logo-wrapper { margin-top: calc(17vh + 6px); }
+}
+@media (min-width: 901px) and (max-width: 1100px) and (min-height: 1200px) {
+  .logo-wrapper { margin-top: calc(17vh + 14px); }
+}
+/* ─── SHORT-WIDE SCREENS (landscape tablets, 1366×768) ──── */
+/* v2.9.9: in the 661–820px height band the peak is height-driven
+   (its bottom sits at 25% of the height), but the compact-height
+   rules above pulled the logo up into it. This band compacts the
+   column harder and hands the space to the logo margin, restoring
+   the peak-above-logo relationship. ≤660px heights keep the legacy
+   ultra-compact trade-off; taller screens are untouched. */
+@media (min-width: 561px) and (max-width: 1500px) and (min-height: 661px) and (max-height: 820px) {
+  .stage { padding-top: 2.2vh; }
+  .brand-name { font-size: 22px; }
+  .logo-wrapper { margin-top: calc(22.8vh - 37px); }
+  .logo-btn { width: 145px; }
+  .logo-hint { margin-top: 8px; }
+  .status-pill { margin-top: 1.2vh; }
+  .countdown { font-size: 36px; }
+  .control-card { padding: 12px 20px 10px; }
+  .input-slot { height: 48px; }
+  .action-btn { padding: 7px 0; }
+  .presets-row { margin-top: 10px; }
+  .footer { margin-top: 0.8vh; }
+}
 /* ─── PHONES (portrait, ≤560px wide) ────────────────────── */
 /* v2.8: the desktop sizes never compacted on phones (the height
    queries above key on height alone, and a tall phone — 844px —
@@ -456,9 +501,11 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
 @media (max-width: 560px) and (max-height: 720px) {
   .logo-btn { width: min(170px, 50vw); }
   .logo-hint { margin-top: 8px; }
-  .status-pill { margin-top: 1.8vh; }
+  .status-pill { margin-top: 1.8vh; margin-bottom: 6px; }
   .control-card { padding: 13px 16px 10px; }
   .countdown { font-size: 36px; }
+  /* v2.9.9: room for the in-flow guide link under the footer */
+  .footer { margin-top: 0.5vh; }
 }
 
 /* ─── VERY SHORT SCREENS (landscape phones, tiny windows) ── */
@@ -468,8 +515,20 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
   body { overflow-y: auto; }
   .stage { height: auto; min-height: 100dvh; }
   /* v2.9.7: 25px (was 14px) drops the logo just under the crown
-     peak in landscape, matching the desktop relationship */
-  .logo-wrapper { margin-top: 25px; }
+     peak in landscape, matching the desktop relationship.
+     v2.9.9: 31px — the widest landscape phones (932px class) scale
+     the scene by width and needed a few px more */
+  .logo-wrapper { margin-top: 31px; }
   .status-pill { margin-top: 12px; }
   .control-card { margin-top: 14px; }
+}
+
+/* ─── GUIDE LINK IN FLOW (phones & tablets) ─────────────── */
+/* v2.9.9: the fixed corner link floated over the control card and
+   the footer text on phones (Mohamed's screenshots: it crossed the
+   POP OUT button in portrait and the card corner in landscape).
+   At these sizes the link joins the stage flow under the footer —
+   it can never overlap anything. Desktop keeps the corner link. */
+@media (max-width: 900px), (max-height: 480px) {
+  .guide-link { position: static; margin-top: 6px; }
 }
