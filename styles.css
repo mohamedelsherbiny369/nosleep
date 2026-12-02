@@ -219,6 +219,10 @@ body.theme-on .logo-img--off { opacity: 0; }
 }
 body.theme-on .status-pill { border-color: rgba(195,85,246,.5); }
 body.theme-on .pill-dot { background: #c355f6; box-shadow: 0 0 10px rgba(195,85,246,.9); }
+/* v2.9.10: ON but the browser revoked the wake lock — amber warning state.
+   The pill must never claim protection the tool does not currently hold. */
+body.theme-on .status-pill.warn { border-color: rgba(255,176,46,.65); }
+body.theme-on .status-pill.warn .pill-dot { background: #ffb02e; box-shadow: 0 0 10px rgba(255,176,46,.9); }
 
 /* ─── CONTROL CARD ──────────────────────────────────────── */
 .control-card {

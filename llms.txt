@@ -3,7 +3,9 @@
 > No Sleep is a free online wake lock tool by Elsherbiny Tools. It keeps a computer screen awake — preventing dimming, display sleep and lock — directly in the web browser, with no install, no sign-up and no admin rights. Live tool: https://mohamedelsherbiny369.github.io/nosleep/
 
 ## What it does
-- Uses the Screen Wake Lock API to hold the display on while active.
+- Uses the Screen Wake Lock API to hold the display on while active. The lock is self-healing: browsers revoke it on tab switches, minimize or battery saver, so No Sleep re-acquires it automatically and its status pill honestly shows "lock lost" (amber) whenever protection is paused.
+- Two backup keep-alive layers (a tiny muted looping video and a silent audio loop, started by the same click) keep the browser from putting the tab to sleep and cover browsers without the Wake Lock API; the pop-out window requests its own wake lock.
+- Uses no cookies and no web storage — it works on locked-down work PCs where profiles are wiped, with no extensions and no permission prompts.
 - One-click toggle: click the logo (or press Start) to switch on or off.
 - Timer presets (30m, 1h, 2h, 4h, 8h), a custom duration (1–720 minutes), or an "Until" clock-time mode.
 - Pause, resume, stop and reset; one big timer that counts up while the screen is awake and counts down a timed session.
@@ -11,7 +13,7 @@
 - Especially useful on work or school laptops where power settings are locked by an administrator.
 
 ## Browser support
-Full support in Chrome, Edge and other Chromium browsers, and Safari 16.4+. In browsers without the Wake Lock API the timer still runs and the page warns that the screen may sleep. A wake lock holds while the tab is open and cannot prevent sleep when the laptop lid is closed.
+Full support in Chrome, Edge and other Chromium browsers, and Safari 16.4+. In browsers without the Wake Lock API the keep-alive layers still run and the status pill shows they are on duty, but protection is weaker. A wake lock holds while the tab is open in a non-minimized window, cannot prevent sleep when the laptop lid is closed, and cannot override an IT policy that locks the machine after a period without keyboard or mouse input.
 
 ## Links
 - Tool: https://mohamedelsherbiny369.github.io/nosleep/

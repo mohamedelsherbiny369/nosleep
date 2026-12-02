@@ -5,6 +5,10 @@ const $ = (id) => document.getElementById(id);
 const els = {
   body: document.body,
   pillText: $('pillText'),
+  statusPill: $('statusPill'),
+  logoHint: $('logoHint'),
+  keepVideo: $('keepVideo'),
+  keepAudio: $('keepAudio'),
   countdown: $('countdown'),
   progressFill: $('progressFill'),
   btnStart: $('btnStart'),
@@ -85,23 +89,84 @@ function elapsedMs(now) {
   return ms;
 }
 
-/* ═══ wake lock ═══ */
+/* ═══ keep-awake layers (v2.9.10) ═══
+   Layer 1 — the Screen Wake Lock: the only layer that talks to the OS
+   display. Browsers revoke it on their own (tab hidden, window
+   minimized, battery saver, power policy) and a revoked sentinel is
+   dead, so the tool tracks WANT vs HELD and heals itself: re-acquire
+   on release (while visible), on visibility/focus/pageshow, on any
+   user interaction, and from a 4-second watchdog.
+   Layer 2 — a tiny muted looping video: the fallback for browsers
+   without the API (older Safari), and "media is playing" activity
+   that keeps Chrome from freezing the tab.
+   Layer 3 — a silent looping audio track: Edge's sleeping-tabs
+   exemption is playing AUDIO, so this keeps the tab itself alive.
+   The status pill only ever claims protection the tool currently
+   holds; when the lock is lost it turns amber and says so. */
+const WAKE_SUPPORTED = 'wakeLock' in navigator;
+let acquiring = false;
+let lockToastShown = false;   // one toast per loss episode
+
+function wantsAwake() { return S.mode !== 'off' && !S.paused && !S.done; }
+
 async function acquireWake(userInitiated) {
-  if (!('wakeLock' in navigator)) {
-    if (userInitiated) showToast('Wake Lock is not supported in this browser. The timer will run visually but the screen may still sleep.');
+  if (!WAKE_SUPPORTED) {
+    if (userInitiated) showToast('This browser has no Wake Lock API, so the keep-alive layers are on duty instead. Keep this tab in a visible, non-minimized window.');
     return;
   }
+  if (S.wakeLock || acquiring || !wantsAwake()) return;
+  acquiring = true;
   try {
-    S.wakeLock = await navigator.wakeLock.request('screen');
-    S.wakeLock.addEventListener('release', () => { S.wakeLock = null; });
-  } catch (e) { /* page not visible or request denied — stay silent */ }
+    const lock = await navigator.wakeLock.request('screen');
+    if (!wantsAwake()) { try { lock.release(); } catch (e) {} return; }
+    S.wakeLock = lock;
+    lockToastShown = false;
+    lock.addEventListener('release', () => {
+      if (S.wakeLock === lock) S.wakeLock = null;
+      if (wantsAwake()) {
+        if (!lockToastShown) {
+          lockToastShown = true;
+          showToast('The browser paused the screen lock. Click anywhere on the page to restore it.');
+        }
+        if (document.visibilityState === 'visible') acquireWake(false);
+      }
+      render();
+    });
+    render();
+  } catch (e) { /* hidden or denied — focus/visibility/watchdog retry */ }
+  finally { acquiring = false; }
 }
 function releaseWake() {
   if (S.wakeLock) { try { S.wakeLock.release(); } catch (e) {} S.wakeLock = null; }
 }
+
+/* layers 2+3 — started synchronously inside the Start/logo click,
+   BEFORE any await, so mobile browsers count the play() calls as
+   part of the user's gesture */
+function startKeepAlive() {
+  if (els.keepVideo) { const p = els.keepVideo.play(); if (p) p.catch(() => {}); }
+  if (els.keepAudio) { const p = els.keepAudio.play(); if (p) p.catch(() => {}); }
+}
+function stopKeepAlive() {
+  if (els.keepVideo) els.keepVideo.pause();
+  if (els.keepAudio) els.keepAudio.pause();
+}
+
+/* self-healing triggers */
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && S.mode !== 'off' && !S.paused) acquireWake(false);
+  if (document.visibilityState === 'visible' && wantsAwake()) acquireWake(false);
 });
+window.addEventListener('focus', () => { if (wantsAwake()) acquireWake(false); });
+window.addEventListener('pageshow', () => { if (wantsAwake()) acquireWake(false); });
+['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
+  if (wantsAwake() && !S.wakeLock) acquireWake(false);
+}, { passive: true }));
+setInterval(() => {
+  if (!wantsAwake()) return;
+  if (!S.wakeLock && document.visibilityState === 'visible') acquireWake(false);
+  if (els.keepVideo && els.keepVideo.paused) startKeepAlive();
+  if (pipWin && !pipLock) acquirePipWake();
+}, 4000);
 
 /* ═══ toast ═══ */
 let toastTimer = null;
@@ -120,7 +185,9 @@ function startIndef() {
   const now = performance.now();
   S.mode = 'indef'; S.paused = false; S.done = false;
   beginElapsed(now);
+  startKeepAlive();          // inside the click gesture, before any await
   acquireWake(true);
+  acquirePipWake();
   render();
 }
 
@@ -148,7 +215,9 @@ function startTimer() {
   S.remainingMs = S.armedSec * 1000;
   S.endAt = now + S.remainingMs;
   beginElapsed(now);
+  startKeepAlive();          // inside the click gesture, before any await
   acquireWake(true);
+  acquirePipWake();
   render();
 }
 
@@ -166,6 +235,8 @@ function pauseSession() {
   S.elapsedStart = 0;
   S.paused = true;
   releaseWake();
+  releasePipWake();
+  stopKeepAlive();
   render();
 }
 
@@ -184,7 +255,9 @@ function resumeSession() {
   }
   S.elapsedStart = now;
   S.paused = false;
+  startKeepAlive();
   acquireWake(true);
+  acquirePipWake();
   render();
 }
 
@@ -199,6 +272,8 @@ function applyOffState() {
   S.sessionSource = null;
   S.sessionUntilTarget = 0;
   releaseWake();
+  releasePipWake();
+  stopKeepAlive();
 }
 
 function stopSession() {           // Stop: end session, keep the armed pick
@@ -258,14 +333,23 @@ function render() {
     p.getAnimations().forEach((a) => { a.playbackRate = rate; });
   });
 
-  /* pill — single text node, swapped instantly */
+  /* pill — single text node, swapped instantly. v2.9.10: the pill only
+     claims the protection the tool CURRENTLY holds — if the browser
+     revoked the wake lock, it turns amber and says so. */
+  const lockLost = on && !S.paused && !S.done && WAKE_SUPPORTED && !S.wakeLock;
   let pill;
   if (S.done) pill = "TIME'S UP — SLEEP ALLOWED";
   else if (!on) pill = 'SLEEP ALLOWED';
   else if (S.paused) pill = S.mode === 'timer' ? 'PAUSED — ' + fmt(S.remainingMs / 1000) + ' LEFT' : 'PAUSED';
+  else if (lockLost) pill = 'NO SLEEP — LOCK LOST · CLICK TO RESTORE';
+  else if (!WAKE_SUPPORTED) pill = S.mode === 'indef' ? 'NO SLEEP — KEEP-ALIVE ON' : 'NO SLEEP — ' + fmt(S.remainingMs / 1000) + ' LEFT';
   else if (S.mode === 'indef') pill = 'NO SLEEP — SCREEN STAYS AWAKE';
   else pill = 'NO SLEEP — ' + fmt(S.remainingMs / 1000) + ' LEFT';
   els.pillText.textContent = pill;
+  els.statusPill.classList.toggle('warn', !!lockLost);
+  els.logoHint.textContent = lockLost
+    ? 'Protection was paused by the browser — click anywhere to restore it'
+    : 'Click the logo to keep your screen awake';
 
   /* the ONE big counter (v2.9.8 — the small AWAKE row is gone):
      a timed session counts DOWN its remaining time; while simply ON
@@ -409,6 +493,29 @@ els.customInput.addEventListener('keydown', (e) => {
 
 /* ═══ PiP mini-window (F9): logo + timer + status, fully synced ═══ */
 let pipWin = null;
+let pipLock = null;
+
+/* v2.9.10: the pop-out asks for its OWN wake lock. A PiP window stays
+   visible while the main window is minimized or covered, so a lock
+   held from inside it can survive exactly the case the main page's
+   lock cannot. Upstream support is unverified — strictly best-effort:
+   any failure is silent and never breaks the pop-out. */
+async function acquirePipWake() {
+  if (!pipWin || pipLock || !wantsAwake()) return;
+  try {
+    if (!('wakeLock' in pipWin.navigator)) return;
+    const lock = await pipWin.navigator.wakeLock.request('screen');
+    if (!pipWin || !wantsAwake()) { try { lock.release(); } catch (e) {} return; }
+    pipLock = lock;
+    lock.addEventListener('release', () => {
+      if (pipLock === lock) pipLock = null;
+      if (pipWin && wantsAwake()) acquirePipWake();
+    });
+  } catch (e) { /* best effort */ }
+}
+function releasePipWake() {
+  if (pipLock) { try { pipLock.release(); } catch (e) {} pipLock = null; }
+}
 const PIP_CSS = [
   'body{margin:0;background:#0b0b12;color:#f4f4f8;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:row;align-items:center;gap:10px;height:100vh;padding:0 12px;overflow:hidden}',
   '.pip-logo{position:relative;height:30px;background:none;border:none;cursor:pointer;padding:0;flex:none}',
@@ -446,7 +553,8 @@ els.btnPip.addEventListener('click', async () => {
     '<div class="pip-count" id="pipCount">00:00:00</div>' +
     '<span class="pip-dot" id="pipDot"></span>';
   doc.getElementById('pipLogo').addEventListener('click', () => els.logoBtn.click());
-  pipWin.addEventListener('pagehide', () => { pipWin = null; });
+  pipWin.addEventListener('pagehide', () => { pipWin = null; releasePipWake(); });
+  acquirePipWake();
   renderPip();
 });
 

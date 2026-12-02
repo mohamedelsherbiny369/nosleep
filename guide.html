@@ -41,12 +41,17 @@
     {
       "@type": "Question",
       "name": "Which browsers does No Sleep work in?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No Sleep works fully in browsers that support the Screen Wake Lock API, including Chrome, Edge and Safari 16.4 or later. In other browsers the timer still runs and the page warns you that the screen may still sleep." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No Sleep works fully in browsers that support the Screen Wake Lock API, including Chrome, Edge and Safari 16.4 or later. In a browser without the API, built-in keep-alive layers (a silent looping video and audio track) still run and the status pill shows they are on duty, but protection is weaker." }
     },
     {
       "@type": "Question",
       "name": "Will No Sleep stop my laptop sleeping when I close the lid?",
       "acceptedAnswer": { "@type": "Answer", "text": "No — no web tool can do that. Closing the lid is handled by your operating system. A wake lock prevents the display and idle sleep while the lid is open and the No Sleep tab is open." }
+    },
+    {
+      "@type": "Question",
+      "name": "My screen still locked while No Sleep was on — why?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Browsers can take the wake lock back — for example when the tab is switched, the browser window is minimized, or battery saver kicks in. No Sleep watches for that: it re-grabs the lock automatically when you return to the tab, and if protection is ever paused its status pill turns amber and says 'Lock lost — click to restore' instead of claiming the screen is protected. For best results keep the No Sleep tab in a window that is not minimized (the pop-out window helps). One hard limit: if your IT department enforces a lock after a period without keyboard or mouse input, no website can override that policy, because a web page is not allowed to fake physical input." }
     },
     {
       "@type": "Question",
@@ -111,6 +116,7 @@
 
   <h2>How it works</h2>
   <p>No Sleep uses the <strong>Screen Wake Lock API</strong>, a standard feature built into modern browsers. When you switch it on, the page asks your browser to hold a "wake lock" — a promise that the display stays on. When the timer ends (or you switch it off), the lock is released and your computer goes back to its normal sleep behaviour.</p>
+  <p>Browsers can take that lock back on their own — when you switch tabs, minimize the window, or when battery saver kicks in — so No Sleep doesn't just ask once. It <strong>watches the lock and re-grabs it automatically</strong>, and two quiet backup layers (a tiny looping video and a silent audio track, started by the same click) keep the browser from putting the tab itself to sleep. If protection is ever paused, the status pill turns amber and tells you, and one click anywhere restores it. You may notice a small speaker icon on the tab while No Sleep is on — that's the silent keep-alive track; it plays silence, never sound.</p>
   <p>Nothing runs in the background and nothing is installed. Close the tab and everything stops.</p>
 
   <h2>How to use No Sleep</h2>
@@ -132,9 +138,9 @@
   </ul>
 
   <h2>Browser support</h2>
-  <p>No Sleep works fully in browsers that support the Screen Wake Lock API — <strong>Chrome, Edge and other Chromium browsers, and Safari 16.4+</strong>. In a browser without the API, the timer still runs and counts down, and the page clearly warns you that the screen may still sleep.</p>
+  <p>No Sleep works fully in browsers that support the Screen Wake Lock API — <strong>Chrome, Edge and other Chromium browsers, and Safari 16.4+</strong>. In a browser without the API, the backup keep-alive layers still run and the status pill shows they are on duty, but protection is weaker.</p>
   <div class="note">
-    <p>Two honest limits of every web-based wake lock: it holds while the No Sleep <strong>tab stays open</strong>, and it cannot override your operating system when you <strong>close the laptop lid</strong>.</p>
+    <p>Three honest limits of every web-based wake lock: it holds while the No Sleep <strong>tab stays open in a window that isn't minimized</strong>; it cannot override your operating system when you <strong>close the laptop lid</strong>; and if your workplace enforces a lock after a period <strong>without keyboard or mouse input</strong>, no website can override that — a web page is not allowed to fake physical input.</p>
   </div>
 
   <h2>Frequently asked questions</h2>
@@ -149,10 +155,13 @@
     <p>Open the No Sleep page, click the logo or press Start to switch it on, then pick a duration — presets from 30 minutes to 8 hours, a custom length from 1 to 720 minutes, or "Until" a time you choose. Your screen stays awake until the timer ends or you click the logo again.</p>
 
     <h3>Which browsers does No Sleep work in?</h3>
-    <p>No Sleep works fully in browsers that support the Screen Wake Lock API, including Chrome, Edge and Safari 16.4 or later. In other browsers the timer still runs and the page warns you that the screen may still sleep.</p>
+    <p>No Sleep works fully in browsers that support the Screen Wake Lock API, including Chrome, Edge and Safari 16.4 or later. In a browser without the API, built-in keep-alive layers (a silent looping video and audio track) still run and the status pill shows they are on duty, but protection is weaker.</p>
 
     <h3>Will No Sleep stop my laptop sleeping when I close the lid?</h3>
     <p>No — no web tool can do that. Closing the lid is handled by your operating system. A wake lock prevents the display and idle sleep while the lid is open and the No Sleep tab is open.</p>
+
+    <h3>My screen still locked while No Sleep was on — why?</h3>
+    <p>Browsers can take the wake lock back — for example when the tab is switched, the browser window is minimized, or battery saver kicks in. No Sleep watches for that: it re-grabs the lock automatically when you return to the tab, and if protection is ever paused its status pill turns amber and says "Lock lost — click to restore" instead of claiming the screen is protected. For best results keep the No Sleep tab in a window that is not minimized (the pop-out window helps). One hard limit: if your IT department enforces a lock after a period without keyboard or mouse input, no website can override that policy, because a web page is not allowed to fake physical input.</p>
 
     <h3>Does No Sleep work on a phone or tablet?</h3>
     <p>Yes, in mobile browsers that support the Screen Wake Lock API. The page layout adapts to small screens, and the pop-out floating window works on desktop browsers that support Document Picture-in-Picture.</p>

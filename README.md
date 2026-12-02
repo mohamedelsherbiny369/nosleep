@@ -6,7 +6,7 @@
 
 ![No Sleep — keep your screen awake](og-image.png)
 
-No Sleep prevents your computer screen from dimming, sleeping or locking while you work. It runs entirely in your web browser using the **Screen Wake Lock API**, so it works even on **work and school laptops** where the power settings are locked down and you can't install software.
+No Sleep prevents your computer screen from dimming, sleeping or locking while you work. It runs entirely in your web browser using the **Screen Wake Lock API**, so it works even on **work and school laptops** where the power settings are locked down and you can't install software. The lock is **self-healing** — browsers revoke it on tab switches, minimize or battery saver, so No Sleep re-grabs it automatically and warns you honestly if protection is ever paused — backed by two silent keep-alive layers that stop the browser putting the tab itself to sleep. It uses **no cookies and no storage**, so it works even where browser profiles are wiped at every restart.
 
 ## How to use it
 
@@ -17,7 +17,8 @@ No Sleep prevents your computer screen from dimming, sleeping or locking while y
 
 ## Features
 
-- One-click wake lock using the Screen Wake Lock API
+- One-click wake lock using the Screen Wake Lock API — self-healing, with an honest amber "lock lost" status if the browser ever revokes it
+- Silent video + audio keep-alive layers that keep the tab alive in Chrome and Edge and cover browsers without the Wake Lock API
 - Timer presets (30m · 1h · 2h · 4h · 8h), custom durations and an "Until" clock-time mode
 - One big timer (counts up while awake, counts down a timed session) and a progress bar
 - Pop-out floating window (Document Picture-in-Picture) on supported desktop browsers
