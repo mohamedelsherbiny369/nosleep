@@ -6,6 +6,8 @@
    peak floats just above it exactly as on desktop (on phones the
    slice-scaled peak used to land in the middle of the logo and its
    lines disappeared behind the artwork). Desktop rules untouched.
+   v2.9.8: the small AWAKE elapsed row is removed (see the note in the
+   control-card section) — the big counter counts up while ON.
    One theme switch (body.theme-off / body.theme-on) recolours EVERY element
    with a 700ms crossfade. Zero purple exists anywhere in the OFF rules. */
 
@@ -256,18 +258,8 @@ body.theme-on .countdown { color: #e9c6ff; text-shadow: 0 0 24px rgba(195,85,246
 }
 body.theme-on .progress-fill { background: #c355f6; }
 
-.elapsed-row {
-  height: 22px; margin-top: 8px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  opacity: 0; transition: opacity .4s ease;
-}
-.elapsed-row.show { opacity: 1; }
-.elapsed-label { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; color: #9a9aa6; }
-.elapsed-time {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px; font-variant-numeric: tabular-nums; color: #e8e8ee;
-}
-body.theme-on .elapsed-time { color: #e9c6ff; }
+/* v2.9.8: the small AWAKE elapsed row is gone — the big counter now
+   counts up while the tool is simply ON, so one number does both jobs */
 
 .actions-row { display: flex; gap: 10px; margin-top: 12px; }
 .action-btn {
@@ -445,7 +437,6 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
   .control-card { padding: 16px 16px 12px; border-radius: 16px; }
   .countdown { font-size: 40px; }
   .progress-track { margin-top: 9px; }
-  .elapsed-row { height: 20px; margin-top: 6px; }
   .actions-row { gap: 6px; margin-top: 10px; }
   .action-btn { padding: 9px 0; font-size: 11.5px; }
   .presets-row { gap: 4px; margin-top: 11px; }
@@ -458,9 +449,6 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
   .splash-logo { width: min(300px, 70vw); }
 }
 
-/* ─── VERY SHORT SCREENS (landscape phones, tiny windows) ── */
-/* safety net: below 480px of height nothing may crush or
-   overlap — the stage flows and the page scrolls instead */
 /* ─── SHORT PORTRAIT PHONES (≤560px wide, ≤720px tall) ─── */
 /* v2.9.7: the peak-aligned logo margin above needs ~52px of extra
    column space on the shortest phones (667px class) — these trims
@@ -473,6 +461,9 @@ body.theme-on .input-area input:focus { border-color: #c355f6; }
   .countdown { font-size: 36px; }
 }
 
+/* ─── VERY SHORT SCREENS (landscape phones, tiny windows) ── */
+/* safety net: below 480px of height nothing may crush or
+   overlap — the stage flows and the page scrolls instead */
 @media (max-height: 480px) {
   body { overflow-y: auto; }
   .stage { height: auto; min-height: 100dvh; }

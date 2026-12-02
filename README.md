@@ -19,7 +19,7 @@ No Sleep prevents your computer screen from dimming, sleeping or locking while y
 
 - One-click wake lock using the Screen Wake Lock API
 - Timer presets (30m · 1h · 2h · 4h · 8h), custom durations and an "Until" clock-time mode
-- Live countdown, progress bar and an elapsed "awake" timer
+- One big timer (counts up while awake, counts down a timed session) and a progress bar
 - Pop-out floating window (Document Picture-in-Picture) on supported desktop browsers
 - Works on phones and tablets in browsers that support the Wake Lock API
 - Nothing to install, no account, no tracking — close the tab and everything stops

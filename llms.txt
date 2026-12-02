@@ -4,9 +4,9 @@
 
 ## What it does
 - Uses the Screen Wake Lock API to hold the display on while active.
-- One-click toggle: click the logo to start or stop.
+- One-click toggle: click the logo (or press Start) to switch on or off.
 - Timer presets (30m, 1h, 2h, 4h, 8h), a custom duration (1–720 minutes), or an "Until" clock-time mode.
-- Pause, resume, stop and reset; a live countdown and an elapsed "awake" timer.
+- Pause, resume, stop and reset; one big timer that counts up while the screen is awake and counts down a timed session.
 - Pop-out floating window (Document Picture-in-Picture) on supported desktop browsers.
 - Especially useful on work or school laptops where power settings are locked by an administrator.
 
