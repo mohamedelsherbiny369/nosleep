@@ -1613,7 +1613,10 @@ function releasePipWake() {
 const PIP_CSS = [
   'body{margin:0;background:#0b0b12;color:#f4f4f8;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:row;align-items:center;gap:10px;height:100vh;padding:0 12px;overflow:hidden}',
   '.pip-logo{position:relative;height:30px;background:none;border:none;cursor:pointer;padding:0;flex:none}',
-  '.pip-logo img{height:100%;display:block;transition:opacity .7s}',
+  '.pip-logo svg{height:100%;width:auto;display:block;transition:opacity .7s,filter .7s}',
+  'body.theme-on .pip-logo{animation:pipPulse 2.2s ease-in-out infinite}',
+  'body.theme-on .pip-logo svg{filter:drop-shadow(0 0 6px rgba(195,85,246,.95))}',
+  '@keyframes pipPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}',
   '.pip-logo .on{position:absolute;inset:0;opacity:0}',
   'body.theme-on .pip-logo .on{opacity:1}',
   'body.theme-on .pip-logo .off{opacity:0}',
@@ -1634,18 +1637,25 @@ els.btnPip.addEventListener('click', async () => {
   }
   if (pipWin) { pipWin.close(); return; }
   try {
-    pipWin = await documentPictureInPicture.requestWindow({ width: 236, height: 56 });
+    pipWin = await documentPictureInPicture.requestWindow({ width: 252, height: 56 });
   } catch (e) { return; }
   const doc = pipWin.document;
   const style = doc.createElement('style');
   style.textContent = PIP_CSS;
   doc.head.appendChild(style);
   doc.body.innerHTML =
-    '<button class="pip-logo" id="pipLogo" aria-label="Toggle keep-awake">' +
-    '<img class="off" src="assets/logo-white.svg" alt="">' +
-    '<img class="on" src="assets/logo-purple.svg" alt=""></button>' +
+    '<button class="pip-logo" id="pipLogo" aria-label="Toggle keep-awake" aria-pressed="false"></button>' +
     '<div class="pip-count" id="pipCount">00:00:00</div>' +
     '<span class="pip-dot" id="pipDot"></span>';
+  /* v14: clone the page's own inline logo SVGs into the pop-out.
+     The old <img src="assets/logo-*.svg"> 404s on the single-file
+     tools site (no assets/ folder), collapsing the toggle to
+     nothing — only the counter showed. */
+  els.logoBtn.querySelectorAll('svg').forEach((svg) => {
+    const c = doc.importNode(svg, true);
+    c.setAttribute('class', svg.classList.contains('logo-img--on') ? 'on' : 'off');
+    doc.getElementById('pipLogo').appendChild(c);
+  });
   doc.getElementById('pipLogo').addEventListener('click', () => els.logoBtn.click());
   pipWin.addEventListener('pagehide', () => { pipWin = null; releasePipWake(); });
   acquirePipWake();
@@ -1656,6 +1666,8 @@ function renderPip() {
   if (!pipWin) return;
   const doc = pipWin.document;
   doc.body.className = document.body.className + (Date.now() < pipDoneUntil ? ' pip-done' : '');
+  const lg = doc.getElementById('pipLogo');
+  if (lg) lg.setAttribute('aria-pressed', document.body.classList.contains('theme-on') ? 'true' : 'false');
   const c = doc.getElementById('pipCount');
   if (c) {
     /* the bar mirrors the page's ONE big counter: remaining time
